@@ -259,6 +259,24 @@ class AllInOneTaskBlessSparkleTest(unittest.TestCase):
         self.assertEqual(task.energy_failed_items, [])
         self.assertEqual(task.default_step_states["step_zhaoxi"], STEP_RESULT_SKIPPED)
 
+class AllInOneTaskHomeTaskTest(unittest.TestCase):
+    def test_missing_route_records_failure_and_does_not_raise(self):
+        task = object.__new__(AllInOneTask)
+        task.session_id = "test-session"
+        task.log_to_gui = Mock()
+        task._reset_account_result_state()
+
+        with patch.object(
+            dragon,
+            "AutoPathTask",
+            side_effect=ValueError('路线"家园日常"不存在，请先下载该路线'),
+        ):
+            result = task.step_home_task()
+
+        self.assertIsNone(result)
+        self.assertEqual(task.default_step_states["step_home_task"], STEP_RESULT_FAILED)
+        self.assertIn("家园日常", task.step_errors)
+
 
 if __name__ == "__main__":
     unittest.main()
